@@ -95,9 +95,24 @@
       border-color: #BFDBFE;
     }
     #trackingError { animation: float-in 220ms ease-out both; }
+    :focus-visible {
+      outline: 3px solid #60A5FA;
+      outline-offset: 3px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 <body class="bg-[#F8FAFC] text-[#0F172A] min-h-screen antialiased">
+  <a href="#mainContent" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-blue-700 focus:shadow-lg">
+    Skip to main content
+  </a>
   <!-- Header -->
   <header class="glass-header sticky top-0 z-30 border-b border-[#E2E8F0]/80 backdrop-blur-xl">
     <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
@@ -111,10 +126,11 @@
         </div>
       </button>
 
-      <form id="headerSearchForm" class="hidden sm:flex flex-1 max-w-md items-center gap-2">
+      <form id="headerSearchForm" aria-label="Search trains" class="hidden sm:flex flex-1 max-w-md items-center gap-2">
         <input
           id="headerSearchInput"
           type="text"
+          aria-label="Train name or number"
           placeholder="Search train number or name (e.g. 12301)..."
           class="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-sm outline-none focus:border-[#2563EB] focus:bg-white"
         />
@@ -133,7 +149,7 @@
   </header>
 
   <!-- Main Content -->
-  <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+  <main id="mainContent" class="mx-auto max-w-7xl px-4 py-6 sm:px-6">
     <!-- Dashboard View -->
     <section id="dashboardView" class="space-y-8">
       <div class="hero-panel surface-card rounded-3xl border border-[#DCE6F5] bg-white p-6 sm:p-9 shadow-sm">
@@ -149,17 +165,22 @@
           </p>
         </div>
 
-        <form id="heroSearchForm" class="mt-6 flex flex-col sm:flex-row gap-3 max-w-2xl">
+        <form id="heroSearchForm" aria-label="Track a train" class="mt-6 flex flex-col sm:flex-row gap-3 max-w-2xl">
+          <label for="heroSearchInput" class="sr-only">Train name or number</label>
           <input
             id="heroSearchInput"
             type="text"
+            aria-describedby="trainSearchHelp"
             placeholder="Enter train number or name (e.g. 12951, Rajdhani)..."
             class="flex-1 rounded-xl border border-[#CBD5E1] bg-white/90 px-4 py-3.5 text-sm shadow-sm outline-none transition focus:border-[#2563EB] focus:ring-4 focus:ring-blue-100"
             required
           />
+          <span id="trainSearchHelp" class="sr-only">Enter a train number or name to search.</span>
+          <label for="journeyDateInput" class="sr-only">Journey date</label>
           <input
             id="journeyDateInput"
             type="date"
+            aria-label="Journey date"
             class="rounded-xl border border-[#CBD5E1] bg-white/90 px-3.5 py-3.5 text-sm shadow-sm outline-none transition focus:border-[#2563EB] focus:ring-4 focus:ring-blue-100"
           />
           <button
@@ -171,12 +192,12 @@
         </form>
 
         <!-- Search Results -->
-        <div id="searchResultsBox" class="mt-6 hidden">
+        <div id="searchResultsBox" class="mt-6 hidden" aria-live="polite">
           <div class="flex items-center justify-between mb-2">
             <h2 class="text-xs font-semibold uppercase tracking-wider text-[#64748B]">Search Results</h2>
             <button id="clearSearchBtn" class="text-xs text-[#64748B] hover:text-[#0F172A] cursor-pointer">Close</button>
           </div>
-          <div id="searchResultsList" class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3"></div>
+          <div id="searchResultsList" class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3" aria-live="polite"></div>
         </div>
       </div>
 
@@ -213,15 +234,15 @@
             <div class="flex flex-wrap items-center gap-2">
               <span id="trackTrainNumber" class="rounded-lg bg-[#0F172A] px-2.5 py-0.5 text-xs font-bold text-white">--</span>
               <h1 id="trackTrainName" class="text-lg sm:text-xl font-bold text-[#0F172A]">Loading train...</h1>
-              <span id="trackStatusBadge" class="rounded-full px-2.5 py-0.5 text-xs font-semibold">--</span>
+              <span id="trackStatusBadge" role="status" aria-live="polite" class="rounded-full px-2.5 py-0.5 text-xs font-semibold">--</span>
             </div>
             <p id="trackRouteSubtitle" class="mt-1 text-xs text-[#64748B]">--</p>
           </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <span id="trackUpdatedLabel" class="text-xs text-[#64748B]"></span>
-          <button id="favToggleBtn" class="rounded-xl border border-[#E2E8F0] px-3 py-2 text-xs font-medium hover:bg-[#F8FAFC] cursor-pointer">
+          <span id="trackUpdatedLabel" class="text-xs text-[#64748B]" aria-live="polite"></span>
+          <button id="favToggleBtn" type="button" aria-pressed="false" class="rounded-xl border border-[#E2E8F0] px-3 py-2 text-xs font-medium hover:bg-[#F8FAFC] cursor-pointer">
             ☆ Save
           </button>
           <button id="shareBtn" class="rounded-xl border border-[#E2E8F0] px-3 py-2 text-xs font-medium hover:bg-[#F8FAFC] cursor-pointer">
@@ -234,7 +255,7 @@
       </div>
 
       <!-- Error Banner -->
-      <div id="trackingError" class="hidden rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"></div>
+      <div id="trackingError" class="hidden rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700" role="alert"></div>
 
       <!-- Metrics -->
       <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -248,7 +269,7 @@
         </div>
         <div class="metric-card rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-sm">
           <div class="text-xs text-[#64748B]">Journey Progress</div>
-          <div id="metricProgress" class="mt-1 text-sm font-bold text-[#2563EB]">0%</div>
+          <div id="metricProgress" role="progressbar" aria-label="Journey progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" class="mt-1 text-sm font-bold text-[#2563EB]">0%</div>
           <div class="mt-1.5 h-1.5 w-full rounded-full bg-[#E2E8F0]">
             <div id="metricProgressBar" class="h-1.5 rounded-full bg-[#22C55E]" style="width: 0%"></div>
           </div>
@@ -264,16 +285,16 @@
         <!-- Map Column -->
         <div class="lg:col-span-2 space-y-4">
           <div class="surface-card relative overflow-hidden rounded-2xl border border-[#E2E8F0] bg-[#111827] shadow-sm">
-            <div id="mapContainer" class="h-[420px] sm:h-[520px] w-full"></div>
+            <div id="mapContainer" role="region" aria-label="Interactive train route map" class="h-[420px] sm:h-[520px] w-full"></div>
             <!-- Map Controls -->
             <div class="absolute top-3 right-3 z-10 flex flex-col gap-1.5">
-              <button id="followBtn" class="rounded-lg bg-slate-900/90 px-2.5 py-1.5 text-xs font-medium text-white border border-slate-700 hover:bg-slate-800 cursor-pointer">
+              <button id="followBtn" type="button" aria-pressed="true" class="rounded-lg bg-slate-900/90 px-2.5 py-1.5 text-xs font-medium text-white border border-slate-700 hover:bg-slate-800 cursor-pointer">
                 Follow: ON
               </button>
-              <button id="toggleRouteBtn" class="rounded-lg bg-slate-900/90 px-2.5 py-1.5 text-xs font-medium text-white border border-slate-700 hover:bg-slate-800 cursor-pointer">
+              <button id="toggleRouteBtn" type="button" aria-pressed="true" class="rounded-lg bg-slate-900/90 px-2.5 py-1.5 text-xs font-medium text-white border border-slate-700 hover:bg-slate-800 cursor-pointer">
                 Route: ON
               </button>
-              <button id="toggleStationsBtn" class="rounded-lg bg-slate-900/90 px-2.5 py-1.5 text-xs font-medium text-white border border-slate-700 hover:bg-slate-800 cursor-pointer">
+              <button id="toggleStationsBtn" type="button" aria-pressed="true" class="rounded-lg bg-slate-900/90 px-2.5 py-1.5 text-xs font-medium text-white border border-slate-700 hover:bg-slate-800 cursor-pointer">
                 Stations: ON
               </button>
               <button id="fitRouteBtn" class="rounded-lg bg-slate-900/90 px-2.5 py-1.5 text-xs font-medium text-white border border-slate-700 hover:bg-slate-800 cursor-pointer">
@@ -314,16 +335,16 @@
   </main>
 
   <!-- Share Modal -->
-  <div id="shareModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+  <div id="shareModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
     <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-      <h3 class="text-base font-bold text-[#0F172A]">Share Live Journey</h3>
+      <h3 id="shareModalTitle" class="text-base font-bold text-[#0F172A]">Share Live Journey</h3>
       <p class="mt-1 text-xs text-[#64748B]">Anyone with this link can view read-only live tracking.</p>
       <div class="mt-4 flex gap-2">
-        <input id="shareLinkInput" type="text" readonly class="flex-1 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs" />
-        <button id="copyShareBtn" class="rounded-xl bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer">Copy</button>
+        <input id="shareLinkInput" type="text" aria-label="Share link" readonly class="flex-1 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs" />
+        <button id="copyShareBtn" type="button" class="rounded-xl bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer">Copy</button>
       </div>
       <div class="mt-4 text-right">
-        <button id="closeShareBtn" class="text-xs text-[#64748B] hover:text-[#0F172A] cursor-pointer">Close</button>
+        <button id="closeShareBtn" type="button" class="text-xs text-[#64748B] hover:text-[#0F172A] cursor-pointer">Close</button>
       </div>
     </div>
   </div>

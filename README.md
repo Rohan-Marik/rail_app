@@ -33,6 +33,13 @@ simple-app/
    ```
 4. Open `http://localhost:8000`.
 
+## Run Tests
+
+Run the API and homepage regression tests with Python's built-in test runner:
+```bash
+python -m unittest discover -s tests -v
+```
+
 ## Easy Deployment
 
 ### Option 1: Render / Railway (Recommended for Python)

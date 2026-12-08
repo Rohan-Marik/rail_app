@@ -98,25 +98,22 @@
   // --- Dashboard Rendering ---
   function renderTrainCard(item, showRemoveFav = false) {
     const div = document.createElement('div');
-    div.className = 'surface-card flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-white p-3 hover:border-[#93C5FD] hover:bg-blue-50/40 cursor-pointer';
+    div.className = 'surface-card flex items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-white p-3 hover:border-[#93C5FD] hover:bg-blue-50/40';
     div.innerHTML = `
-      <div>
+      <button type="button" class="train-card-track min-w-0 flex-1 text-left">
         <div class="flex items-center gap-2">
           <span class="rounded bg-[#0F172A] px-2 py-0.5 text-[11px] font-bold text-white">${escapeHtml(item.trainNumber)}</span>
           <span class="text-sm font-semibold text-[#0F172A]">${escapeHtml(item.trainName)}</span>
         </div>
         <div class="mt-1 text-xs text-[#64748B]">${escapeHtml(item.source || '')} → ${escapeHtml(item.destination || '')}</div>
-      </div>
-      ${showRemoveFav ? '<button class="remove-fav text-xs text-red-500 hover:underline px-2 py-1">Remove</button>' : '<span class="text-xs font-medium text-[#2563EB]">Track →</span>'}
+      </button>
+      ${showRemoveFav ? '<button type="button" class="remove-fav text-xs text-red-500 hover:underline px-2 py-1">Remove</button>' : '<span aria-hidden="true" class="text-xs font-medium text-[#2563EB]">Track →</span>'}
     `;
-    div.addEventListener('click', (e) => {
-      if (e.target.classList.contains('remove-fav')) {
-        e.stopPropagation();
-        toggleFavourite(item);
-        return;
-      }
+    div.querySelector('.train-card-track').addEventListener('click', () => {
       openTrain(item.trainNumber, $('journeyDateInput').value || state.journeyDate);
     });
+    const removeButton = div.querySelector('.remove-fav');
+    if (removeButton) removeButton.addEventListener('click', () => toggleFavourite(item));
     return div;
   }
 
@@ -215,6 +212,7 @@
     if (!state.trainNumber) return;
     const fav = isFavourite(state.trainNumber);
     $('favToggleBtn').textContent = fav ? '★ Saved' : '☆ Save';
+    $('favToggleBtn').setAttribute('aria-pressed', String(fav));
   }
 
   function renderLiveTracking(data) {
@@ -250,6 +248,7 @@
       ? `${status.nextStation.stationName} (${status.nextStation.stationCode})`
       : 'Destination reached';
     $('metricProgress').textContent = `${status.progressPercentage}%`;
+    $('metricProgress').setAttribute('aria-valuenow', String(status.progressPercentage));
     $('metricProgressBar').style.width = `${status.progressPercentage}%`;
     $('metricDistance').textContent = `${status.distanceCoveredKm} / ${status.totalDistanceKm} km`;
     $('positionSourceLabel').textContent = status.position ? `• ${status.position.label}` : '';
@@ -476,11 +475,13 @@
   $('followBtn').addEventListener('click', () => {
     state.followMode = !state.followMode;
     $('followBtn').textContent = `Follow: ${state.followMode ? 'ON' : 'OFF'}`;
+    $('followBtn').setAttribute('aria-pressed', String(state.followMode));
   });
 
   $('toggleRouteBtn').addEventListener('click', () => {
     state.showRoute = !state.showRoute;
     $('toggleRouteBtn').textContent = `Route: ${state.showRoute ? 'ON' : 'OFF'}`;
+    $('toggleRouteBtn').setAttribute('aria-pressed', String(state.showRoute));
     const vis = state.showRoute ? 'visible' : 'none';
     ['route-completed', 'route-remaining'].forEach((id) => {
       if (state.map?.getLayer(id)) state.map.setLayoutProperty(id, 'visibility', vis);
@@ -490,6 +491,7 @@
   $('toggleStationsBtn').addEventListener('click', () => {
     state.showStations = !state.showStations;
     $('toggleStationsBtn').textContent = `Stations: ${state.showStations ? 'ON' : 'OFF'}`;
+    $('toggleStationsBtn').setAttribute('aria-pressed', String(state.showStations));
     if (state.liveData) renderMap(state.liveData.route, state.liveData.status);
   });
 
@@ -516,6 +518,7 @@
       $('shareLinkInput').value = shareUrl;
       $('shareModal').classList.remove('hidden');
       $('shareModal').classList.add('flex');
+      $('closeShareBtn').focus();
     } catch (err) {
       alert(err.message || 'Unable to create share link.');
     }
@@ -535,6 +538,13 @@
   $('closeShareBtn').addEventListener('click', () => {
     $('shareModal').classList.add('hidden');
     $('shareModal').classList.remove('flex');
+    $('shareBtn').focus();
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !$('shareModal').classList.contains('hidden')) {
+      $('closeShareBtn').click();
+    }
   });
 
   // --- Initial Boot (check ?share= or ?train=) ---
